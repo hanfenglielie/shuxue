@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学动画课件合集</title>
+  <style>
+    :root {
+      --bg: #f6f8ff;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --line: #e4e9f5;
+      --shadow: 0 18px 45px rgba(31, 55, 110, .12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(37,99,235,.16), transparent 30%),
+        radial-gradient(circle at 92% 8%, rgba(249,115,22,.15), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(236,72,153,.10), transparent 35%),
+        var(--bg);
+      padding: 42px 18px 56px;
+    }
+
+    .wrap {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: white;
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(37,99,235,.12);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.15;
+      letter-spacing: .02em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0 8px;
+    }
+
+    .search-box {
+      position: relative;
+      width: min(420px, 100%);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px 18px 14px 46px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      font-size: 16px;
+      outline: none;
+      box-shadow: 0 10px 28px rgba(31,55,110,.08);
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 5px rgba(59,130,246,.13);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+    }
+
+    .filter-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 28px;
+    }
+
+    .filter-btn {
+      border: 2px solid var(--line);
+      background: white;
+      color: #475569;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .18s ease;
+    }
+
+    .filter-btn:hover { transform: translateY(-2px); border-color: #93c5fd; }
+    .filter-btn.active {
+      color: white;
+      border-color: #2563eb;
+      background: #2563eb;
+      box-shadow: 0 8px 18px rgba(37,99,235,.22);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 8px 4px 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .count {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 310px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: #bfdbfe;
+      box-shadow: 0 24px 55px rgba(31,55,110,.18);
+    }
+
+    .cover {
+      height: 145px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      right: -55px;
+      top: -70px;
+      background: rgba(255,255,255,.25);
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      left: -35px;
+      bottom: -55px;
+      background: rgba(255,255,255,.18);
+    }
+
+    .cover-emoji {
+      font-size: 62px;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.16));
+      animation: float 2.8s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .cover.blue { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+    .cover.orange { background: linear-gradient(135deg, #fb923c, #f97316); }
+    .cover.green { background: linear-gradient(135deg, #4ade80, #16a34a); }
+    .cover.pink { background: linear-gradient(135deg, #f472b6, #ec4899); }
+    .cover.purple { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 20px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tag.unit { background: var(--blue-soft); color: #1d4ed8; }
+    .tag.type { background: var(--orange-soft); color: #c2410c; }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+      flex: 1;
+    }
+
+    .open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 15px;
+      background: #f8fafc;
+      color: #1d4ed8;
+      font-weight: 950;
+      border: 1px solid #e2e8f0;
+      transition: .18s ease;
+    }
+
+    .card:hover .open {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .open .arrow {
+      transition: transform .18s ease;
+    }
+
+    .card:hover .arrow { transform: translateX(4px); }
+
+    .empty {
+      display: none;
+      grid-column: 1 / -1;
+      padding: 50px 20px;
+      text-align: center;
+      background: white;
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .footer-note {
+      margin-top: 30px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid var(--line);
+      color: #64748b;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    code {
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .92em;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 28px 12px 40px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      .cover { height: 132px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="badge">📚 北师大版小学数学 · 动画课件</div>
+      <h1>数学动画课件合集</h1>
+      <p class="subtitle">
+        这里汇总可直接打开的互动课件。点击卡片即可进入对应页面，适合课堂投屏、学生自学和课后复习。
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="搜索课题、单元或关键词……" />
+      </div>
+    </div>
+
+    <div class="filter-row" id="filterRow">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="四年级上册">四年级上册</button>
+      <button class="filter-btn" data-filter="数量关系">数量关系</button>
+      <button class="filter-btn" data-filter="动画互动">动画互动</button>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <h2>课件列表</h2>
+        <div class="count" id="countText"></div>
+      </div>
+
+      <div class="grid" id="cardGrid">
+        <a
+          class="card"
+          href="./总量与分量动画课件.html"
+          data-tags="四年级上册 第七单元 运用数量关系解决问题 总量 分量 动画互动"
+        >
+          <div class="cover blue">
+            <span class="cover-emoji">🧮</span>
+          </div>
+          <div class="card-body">
+            <div class="tags">
+              <span class="tag unit">四年级上册</span>
+              <span class="tag">第七单元</span>
+              <span class="tag type">动画互动</span>
+            </div>
+            <h3>总量与分量</h3>
+            <p class="desc">
+              通过两层座位动画和线段图，理解“总量＝分量＋分量”，并练习已知总量求分量。
+            </p>
+            <div class="open">
+              打开课件 <span class="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a
+          class="card"
+          href="./单价数量与总价动画课件.html"
+          data-tags="四年级上册 第七单元 运用数量关系解决问题 单价 数量 总价 超市 动画互动"
+        >
+          <div class="cover orange">
+            <span class="cover-emoji">🛒</span>
+          </div>
+          <div class="card-body">
+            <div class="tags">
+              <span class="tag unit">四年级上册</span>
+              <span class="tag">第七单元</span>
+              <span class="tag type">动画互动</span>
+            </div>
+            <h3>单价、数量与总价</h3>
+            <p class="desc">
+              超市购物闯关动画，演示商品飞入购物车，掌握“总价＝单价×数量”及知二求一。
+            </p>
+            <div class="open">
+              打开课件 <span class="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a
+          class="card"
+          href="./速度时间与路程动画课件.html"
+          data-tags="四年级上册 第七单元 运用数量关系解决问题 速度 时间 路程 赛车 动画互动"
+        >
+          <div class="cover green">
+            <span class="cover-emoji">🏎️</span>
+          </div>
+          <div class="card-body">
+            <div class="tags">
+              <span class="tag unit">四年级上册</span>
+              <span class="tag">第七单元</span>
+              <span class="tag type">动画互动</span>
+            </div>
+            <h3>速度、时间与路程</h3>
+            <p class="desc">
+              赛车动画演示速度、时间和路程的关系，包含单位换算、知二求一和烟花鼓励。
+            </p>
+            <div class="open">
+              打开课件 <span class="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a
+          class="card"
+          href="./相遇问题动画课件.html"
+          data-tags="四年级上册 第七单元 运用数量关系解决问题 相遇问题 速度和 总路程 动画互动"
+        >
+          <div class="cover purple">
+            <span class="cover-emoji">🤝</span>
+          </div>
+          <div class="card-body">
+            <div class="tags">
+              <span class="tag unit">四年级上册</span>
+              <span class="tag">第七单元</span>
+              <span class="tag type">动画互动</span>
+            </div>
+            <h3>相遇问题</h3>
+            <p class="desc">
+              两人相向而行的动画与线段图，理解“速度和×相遇时间＝总路程”，答题有烟花庆祝。
+            </p>
+            <div class="open">
+              打开课件 <span class="arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 新增课件时，复制下面这张卡片并修改内容即可 -->
+        <!--
+        <a
+          class="card"
+          href="./新课件文件名.html"
+          data-tags="四年级上册 第七单元 关键词 动画互动"
+        >
+          <div class="cover pink">
+            <span class="cover-emoji">✨</span>
+          </div>
+          <div class="card-body">
+            <div class="tags">
+              <span class="tag unit">四年级上册</span>
+              <span class="tag">第七单元</span>
+              <span class="tag type">动画互动</span>
+            </div>
+            <h3>课件标题</h3>
+            <p class="desc">在这里写课件简介。</p>
+            <div class="open">
+              打开课件 <span class="arrow">→</span>
+            </div>
+          </div>
+        </a>
+        -->
+      </div>
+
+      <div class="empty" id="emptyState">没有找到匹配的课件，换个关键词试试。</div>
+    </section>
+
+    <div class="footer-note">
+      <strong>GitHub Pages 使用说明：</strong>
+      把 <code>index.html</code> 和各个课件 HTML 文件放在同一个仓库目录中。链接里的文件名要和实际文件名完全一致，包括中文、大小写和扩展名。例如课件文件名为
+      <code>单价数量与总价动画课件.html</code>，链接就写
+      <code>./单价数量与总价动画课件.html</code>。
+    </div>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const filterRow = document.getElementById('filterRow');
+    const cards = [...document.querySelectorAll('.card')];
+    const countText = document.getElementById('countText');
+    const emptyState = document.getElementById('emptyState');
+
+    let activeFilter = 'all';
+
+    function updateCards() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const tags = (card.dataset.tags || '').toLowerCase();
+        const matchKeyword = !keyword || text.includes(keyword) || tags.includes(keyword);
+        const matchFilter = activeFilter === 'all' || tags.includes(activeFilter);
+        const show = matchKeyword && matchFilter;
+
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+
+      countText.textContent = `共 ${visible} 个课件`;
+      emptyState.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    searchInput.addEventListener('input', updateCards);
+
+    filterRow.addEventListener('click', event => {
+      const button = event.target.closest('.filter-btn');
+      if (!button) return;
+
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn === button);
+      });
+      updateCards();
+    });
+
+    updateCards();
+  </script>
+</body>
+</html>
