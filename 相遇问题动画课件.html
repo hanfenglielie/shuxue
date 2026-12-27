@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>相遇问题｜动画课件</title>
+  <style>
+    :root {
+      --bg: #f5f3ff;
+      --card: #fff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --line: #e7e0f8;
+      --shadow: 0 20px 55px rgba(124, 58, 237, .14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(124,58,237,.18), transparent 30%),
+        radial-gradient(circle at 92% 10%, rgba(236,72,153,.14), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(37,99,235,.10), transparent 35%),
+        var(--bg);
+      padding: 28px 16px 48px;
+    }
+
+    .wrap { width: min(1160px, 100%); margin: 0 auto; }
+
+    header { margin-bottom: 20px; }
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: white;
+      color: #6d28d9;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(124,58,237,.12);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(30px, 4.5vw, 48px); line-height: 1.12; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 3vw, 34px);
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      font-size: clamp(21px, 2.5vw, 28px);
+    }
+    .step-dot {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      box-shadow: 0 10px 20px rgba(124,58,237,.25);
+      transform: rotate(-4deg);
+    }
+
+    .meet-stage {
+      position: relative;
+      height: 330px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #e0e7ff 0%, #f5f3ff 48%, #bbf7d0 48%, #86efac 100%);
+      border: 2px solid #ddd6fe;
+    }
+
+    .tree { position: absolute; bottom: 118px; font-size: 54px; opacity: .9; }
+    .tree.left { left: 5%; }
+    .tree.right { right: 5%; }
+
+    .road {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 145px;
+      background: #64748b;
+    }
+    .road::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 68px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #fde047 0 42px, transparent 42px 78px);
+    }
+
+    .endpoint {
+      position: absolute;
+      bottom: 118px;
+      width: 16px;
+      height: 145px;
+      background: #334155;
+      z-index: 2;
+    }
+    .endpoint.left { left: 7%; }
+    .endpoint.right { right: 7%; }
+    .endpoint-label {
+      position: absolute;
+      bottom: 255px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: white;
+      color: #475569;
+      font-weight: 950;
+      font-size: 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.12);
+      z-index: 4;
+    }
+    .endpoint-label.left { left: 3.5%; }
+    .endpoint-label.right { right: 3.5%; }
+
+    .person {
+      position: absolute;
+      bottom: 38px;
+      font-size: 54px;
+      z-index: 3;
+      transition: left 3.2s cubic-bezier(.35,.05,.25,1);
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,.22));
+    }
+    .person.a { left: 10%; }
+    .person.b { right: 10%; transform: scaleX(-1); }
+
+    .meeting-flag {
+      position: absolute;
+      left: 50%;
+      bottom: 126px;
+      transform: translateX(-50%) scale(.5);
+      font-size: 42px;
+      opacity: 0;
+      transition: .35s ease;
+      z-index: 5;
+    }
+    .meeting-flag.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    .speech {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      max-width: 620px;
+      width: calc(100% - 36px);
+      background: white;
+      border-radius: 18px;
+      padding: 13px 16px;
+      color: #334155;
+      font-weight: 850;
+      line-height: 1.6;
+      box-shadow: 0 12px 28px rgba(15,23,42,.16);
+      z-index: 6;
+      text-align: center;
+    }
+
+    .control-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+    button {
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 950;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .primary { color: #fff; background: linear-gradient(135deg, #a78bfa, #7c3aed); box-shadow: 0 10px 22px rgba(124,58,237,.25); }
+    .green { color: #fff; background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 10px 22px rgba(22,163,74,.22); }
+    .orange { color: #fff; background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 10px 22px rgba(249,115,22,.22); }
+    .ghost { color: #475569; background: #f1f5f9; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .stat .icon { font-size: 34px; }
+    .stat h3 { margin: 8px 0; font-size: 18px; }
+    .stat p { margin: 0; color: #64748b; line-height: 1.6; font-size: 14px; }
+    .stat .value { display: block; margin-top: 10px; font-size: 27px; font-weight: 950; }
+    .stat.a { background: var(--blue-soft); color: #1d4ed8; }
+    .stat.b { background: var(--orange-soft); color: #c2410c; }
+    .stat.sum { background: var(--purple-soft); color: #6d28d9; }
+
+    .formula-board {
+      margin-top: 18px;
+      padding: 22px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #f5f3ff, #fdf2f8);
+      border: 2px dashed #c4b5fd;
+      text-align: center;
+    }
+    .formula-board .big { font-size: clamp(23px, 4vw, 37px); font-weight: 950; color: #5b21b6; line-height: 1.45; }
+    .formula-board .small { margin-top: 8px; color: #334155; font-weight: 800; }
+
+    .model {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 22px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .model-title { font-weight: 950; margin-bottom: 16px; }
+    .bar {
+      height: 62px;
+      display: flex;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      background: white;
+    }
+    .bar-part {
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 950;
+      width: 0;
+      transition: width .9s cubic-bezier(.2,.8,.2,1);
+      white-space: nowrap;
+    }
+    .bar-part.a { background: #3b82f6; }
+    .bar-part.b { background: #f97316; }
+    .bar-caption { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; color: #64748b; font-size: 14px; }
+
+    .relations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .relation { padding: 18px; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; }
+    .relation .formula { font-size: clamp(17px, 2.3vw, 23px); font-weight: 950; color: #6d28d9; line-height: 1.5; }
+    .relation p { margin: 8px 0 0; color: #64748b; line-height: 1.6; }
+
+    .challenge {
+      background: linear-gradient(135deg, #f5f3ff, #fff7ed);
+      border: 2px solid #ddd6fe;
+      border-radius: 22px;
+      padding: 22px;
+    }
+    .challenge-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .challenge-title { font-size: 22px; font-weight: 950; color: #4c1d95; }
+    .progress { height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex: 1; min-width: 160px; }
+    .progress-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #a78bfa, #ec4899); transition: width .35s ease; }
+    .question { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.8; margin: 0 0 16px; }
+    .answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+    .answer-row label { font-weight: 950; }
+    input[type="number"] { width: 125px; padding: 12px 14px; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 19px; font-weight: 950; outline: none; font-family: inherit; }
+    input[type="number"]:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,.15); }
+    .feedback { min-height: 30px; margin-top: 12px; font-weight: 950; line-height: 1.7; }
+    .feedback.ok { color: var(--green); }
+    .feedback.no { color: var(--red); }
+    .feedback.hint { color: #b45309; }
+    .hint-box { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--orange-soft); color: #7c2d12; line-height: 1.7; }
+    .hint-box.show { display: block; animation: popIn .3s ease; }
+    @keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .quiz-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .summary-card { padding: 20px; border-radius: 20px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; }
+    .summary-card .emoji { font-size: 36px; }
+    .summary-card h3 { margin: 10px 0 8px; }
+    .summary-card p { margin: 0; color: #64748b; line-height: 1.65; }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 3px; z-index: 99; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .85; } }
+    .firework { position: fixed; width: 8px; height: 8px; border-radius: 50%; z-index: 98; pointer-events: none; }
+    @keyframes burst { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
+
+    footer { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 22px; }
+
+    @media (max-width: 760px) {
+      body { padding: 18px 10px 36px; }
+      .card { padding: 18px; }
+      .meet-stage { height: 300px; }
+      .speech { font-size: 14px; }
+      .stats, .relations, .summary-grid { grid-template-columns: 1fr; }
+      .quiz-nav { flex-direction: column; }
+      .quiz-nav button { width: 100%; }
+      .answer-row input { width: 100%; }
+      .endpoint-label { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="badge">🤝 北师大版四年级上册 · 第七单元</div>
+      <h1>相遇问题</h1>
+      <p class="subtitle">两个人同时出发、相向而行，看他们怎样在途中相遇。</p>
+    </header>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">1</span>动画演示：两人相向而行</h2>
+      <div class="meet-stage">
+        <div class="speech" id="speech">甲每分钟走 60 米，乙每分钟走 50 米。两人同时从两地出发，8 分钟后相遇。两地相距多少米？</div>
+        <div class="tree left">🌳</div>
+        <div class="tree right">🌳</div>
+        <div class="endpoint left"></div>
+        <div class="endpoint right"></div>
+        <div class="endpoint-label left">甲地</div>
+        <div class="endpoint-label right">乙地</div>
+        <div class="meeting-flag" id="meetingFlag">🎉 相遇！</div>
+        <div class="road">
+          <div class="person a" id="personA">🚶‍♂️</div>
+          <div class="person b" id="personB">🚶‍♀️</div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <button class="primary" id="meetBtn">开始相遇</button>
+        <button class="green" id="showModelBtn">显示线段图</button>
+        <button class="ghost" id="resetBtn">回到起点</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat a">
+          <div class="icon">🚶‍♂️</div>
+          <h3>甲的速度</h3>
+          <p>每分钟走 60 米。</p>
+          <span class="value">60 米/分</span>
+        </div>
+        <div class="stat b">
+          <div class="icon">🚶‍♀️</div>
+          <h3>乙的速度</h3>
+          <p>每分钟走 50 米。</p>
+          <span class="value">50 米/分</span>
+        </div>
+        <div class="stat sum">
+          <div class="icon">➕</div>
+          <h3>速度和</h3>
+          <p>两人每分钟一共靠近的距离。</p>
+          <span class="value">110 米/分</span>
+        </div>
+      </div>
+
+      <div class="formula-board">
+        <div class="big">总路程 ＝ 速度和 × 相遇时间</div>
+        <div class="small" id="calcText">（60＋50）× 8 ＝ 880（米）</div>
+      </div>
+
+      <div class="model">
+        <div class="model-title">线段图：两人走的路程合起来就是全程</div>
+        <div class="bar" id="barModel">
+          <div class="bar-part a" data-width="54.545">甲：480 米</div>
+          <div class="bar-part b" data-width="45.455">乙：400 米</div>
+        </div>
+        <div class="bar-caption">
+          <span>甲走的路程：60×8＝480 米</span>
+          <span>乙走的路程：50×8＝400 米</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">2</span>三个数量关系</h2>
+      <div class="relations">
+        <div class="relation">
+          <div class="formula">总路程＝速度和×相遇时间</div>
+          <p>已知速度和与相遇时间，求两地距离。</p>
+        </div>
+        <div class="relation">
+          <div class="formula">相遇时间＝总路程÷速度和</div>
+          <p>已知总路程和速度和，求多久相遇。</p>
+        </div>
+        <div class="relation">
+          <div class="formula">速度和＝总路程÷相遇时间</div>
+          <p>已知总路程和相遇时间，求两人速度之和。</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:14px 16px;border-left:5px solid #f97316;background:#ffedd5;border-radius:14px;color:#7c2d12;line-height:1.7;">
+        <strong>关键理解：</strong>两人同时出发、相向而行，相遇时所用时间相同。两人走过的路程相加，正好等于两地之间的总路程。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">3</span>闯关练习</h2>
+      <div class="challenge">
+        <div class="challenge-head">
+          <div class="challenge-title" id="challengeTitle">第 1 关</div>
+          <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <p class="question" id="questionText"></p>
+        <div class="answer-row">
+          <label for="answerInput">答案：</label>
+          <input id="answerInput" type="number" inputmode="numeric" placeholder="填数字" />
+          <span id="unitText" style="font-weight:950;color:#475569;"></span>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="control-row">
+          <button class="primary" id="checkBtn">检查答案</button>
+          <button class="orange" id="hintBtn">💡 看提示</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="ghost" id="prevBtn">上一关</button>
+          <button class="green" id="nextBtn">下一关</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">4</span>课堂小结</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="emoji">🚶‍♂️🚶‍♀️</div>
+          <h3>同时出发</h3>
+          <p>相遇时，两人所用的时间相同。</p>
+        </div>
+        <div class="summary-card">
+          <div class="emoji">➕</div>
+          <h3>速度和</h3>
+          <p>两人每分钟共同靠近的距离。</p>
+        </div>
+        <div class="summary-card">
+          <div class="emoji">📍</div>
+          <h3>总路程</h3>
+          <p>两人走的路程之和，就是两地距离。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>单文件离线课件 · 可投屏、可互动</footer>
+  </main>
+
+  <script>
+    const personA = document.getElementById('personA');
+    const personB = document.getElementById('personB');
+    const meetingFlag = document.getElementById('meetingFlag');
+    const speech = document.getElementById('speech');
+    const calcText = document.getElementById('calcText');
+    const meetBtn = document.getElementById('meetBtn');
+    const showModelBtn = document.getElementById('showModelBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const barParts = document.querySelectorAll('.bar-part');
+
+    function resetMeet() {
+      personA.style.transition = 'none';
+      personB.style.transition = 'none';
+      personA.style.left = '10%';
+      personB.style.right = '10%';
+      meetingFlag.classList.remove('show');
+      barParts.forEach(part => part.style.width = '0');
+      speech.textContent = '甲每分钟走 60 米，乙每分钟走 50 米。两人同时从两地出发，8 分钟后相遇。两地相距多少米？';
+      calcText.textContent = '（60＋50）× 8 ＝ 880（米）';
+      requestAnimationFrame(() => {
+        personA.style.transition = 'left 3.2s cubic-bezier(.35,.05,.25,1)';
+        personB.style.transition = 'right 3.2s cubic-bezier(.35,.05,.25,1)';
+      });
+    }
+
+    function startMeet() {
+      resetMeet();
+      speech.textContent = '两人同时出发，每分钟一共靠近 60＋50＝110 米。';
+      setTimeout(() => {
+        personA.style.left = 'calc(50% - 34px)';
+        personB.style.right = 'calc(50% - 34px)';
+      }, 80);
+      setTimeout(() => {
+        meetingFlag.classList.add('show');
+        speech.textContent = '8 分钟后相遇！总路程是（60＋50）×8＝880 米。';
+        showBar();
+        celebrate();
+        fireworks();
+      }, 3300);
+    }
+
+    function showBar() {
+      barParts.forEach(part => {
+        part.style.width = part.dataset.width + '%';
+      });
+    }
+
+    meetBtn.addEventListener('click', startMeet);
+    showModelBtn.addEventListener('click', () => {
+      showBar();
+      speech.textContent = '甲走了 480 米，乙走了 400 米，合起来就是 880 米。';
+      calcText.textContent = '60×8＋50×8＝480＋400＝880（米）';
+    });
+    resetBtn.addEventListener('click', resetMeet);
+
+    const quizzes = [
+      {
+        title: '第 1 关：求总路程',
+        question: '甲、乙两人从两地同时出发，相向而行。甲每分钟走 70 米，乙每分钟走 60 米，经过 6 分钟相遇。两地相距多少米？',
+        answer: 780,
+        unit: '米',
+        hint: '先求速度和：70＋60＝130（米/分），再乘相遇时间。',
+        solution: '（70＋60）×6＝780（米）'
+      },
+      {
+        title: '第 2 关：求相遇时间',
+        question: '两地相距 600 米，甲每分钟走 55 米，乙每分钟走 45 米。两人同时从两地相向出发，经过多少分钟相遇？',
+        answer: 6,
+        unit: '分钟',
+        hint: '相遇时间＝总路程÷速度和。先算 55＋45。',
+        solution: '600÷（55＋45）＝6（分钟）'
+      },
+      {
+        title: '第 3 关：求另一个速度',
+        question: '两地相距 560 米，甲、乙两人同时从两地相向出发，4 分钟后相遇。甲每分钟走 65 米，乙每分钟走多少米？',
+        answer: 75,
+        unit: '米/分',
+        hint: '先求速度和：560÷4＝140（米/分），再减去甲的速度。',
+        solution: '560÷4－65＝75（米/分）'
+      },
+      {
+        title: '第 4 关：方法选择',
+        question: '甲、乙两车同时从两地相向开出，甲车每小时行 65 千米，乙车每小时行 55 千米，3 小时后相遇。求两地距离，下面哪种列式正确？',
+        answer: 1,
+        unit: '',
+        choices: ['（65＋55）×3', '65×3－55×3', '65＋55×3', '（65－55）×3'],
+        hint: '相遇时，两车的路程合起来是总路程，所以可以先求速度和，再乘时间。',
+        solution: '（65＋55）×3＝360（千米）'
+      }
+    ];
+
+    const challengeTitle = document.getElementById('challengeTitle');
+    const questionText = document.getElementById('questionText');
+    const answerInput = document.getElementById('answerInput');
+    const unitText = document.getElementById('unitText');
+    const feedback = document.getElementById('feedback');
+    const hintBox = document.getElementById('hintBox');
+    const checkBtn = document.getElementById('checkBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    let quizIndex = 0;
+    const answered = new Array(quizzes.length).fill(false);
+
+    function renderQuiz() {
+      const q = quizzes[quizIndex];
+      challengeTitle.textContent = q.title;
+      questionText.textContent = q.question;
+      answerInput.value = '';
+      unitText.textContent = q.unit;
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      hintBox.classList.remove('show');
+      progressFill.style.width = `${((quizIndex + 1) / quizzes.length) * 100}%`;
+      prevBtn.disabled = quizIndex === 0;
+      nextBtn.textContent = quizIndex === quizzes.length - 1 ? '完成闯关' : '下一关';
+
+      if (q.choices) {
+        answerInput.parentElement.style.display = 'none';
+        let choiceArea = document.getElementById('choiceArea');
+        if (!choiceArea) {
+          choiceArea = document.createElement('div');
+          choiceArea.id = 'choiceArea';
+          choiceArea.className = 'choice-grid';
+          questionText.after(choiceArea);
+        }
+        choiceArea.style.display = 'grid';
+        choiceArea.innerHTML = '';
+        q.choices.forEach((choice, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice';
+          btn.textContent = `${String.fromCharCode(65 + i)}. ${choice}`;
+          btn.addEventListener('click', () => chooseOption(i, btn));
+          choiceArea.appendChild(btn);
+        });
+      } else {
+        answerInput.parentElement.style.display = 'flex';
+        const choiceArea = document.getElementById('choiceArea');
+        if (choiceArea) choiceArea.style.display = 'none';
+        answerInput.focus();
+      }
+    }
+
+    function chooseOption(index, btn) {
+      const q = quizzes[quizIndex];
+      const buttons = [...document.querySelectorAll('#choiceArea .choice')];
+      buttons.forEach(b => b.disabled = true);
+      if (index === q.answer) {
+        btn.classList.add('correct');
+        feedback.textContent = `回答正确！${q.solution}`;
+        feedback.className = 'feedback ok';
+        answered[quizIndex] = true;
+        celebrate();
+        fireworks();
+      } else {
+        btn.classList.add('wrong');
+        buttons[q.answer].classList.add('correct');
+        feedback.textContent = `再想一想。${q.hint}`;
+        feedback.className = 'feedback no';
+      }
+    }
+
+    function checkAnswer() {
+      const q = quizzes[quizIndex];
+      const value = Number(answerInput.value);
+      if (answerInput.value.trim() === '' || Number.isNaN(value)) {
+        feedback.textContent = '请先填入一个数字。';
+        feedback.className = 'feedback no';
+        return;
+      }
+      if (value === q.answer) {
+        feedback.textContent = `太棒了！${q.solution}`;
+        feedback.className = 'feedback ok';
+        answered[quizIndex] = true;
+        celebrate();
+        fireworks();
+      } else {
+        feedback.textContent = `再想一想。${q.hint}`;
+        feedback.className = 'feedback no';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+    hintBtn.addEventListener('click', () => {
+      hintBox.textContent = `💡 ${quizzes[quizIndex].hint}`;
+      hintBox.classList.add('show');
+      feedback.textContent = '先找速度和、相遇时间和总路程。';
+      feedback.className = 'feedback hint';
+    });
+    prevBtn.addEventListener('click', () => { if (quizIndex > 0) { quizIndex--; renderQuiz(); } });
+    nextBtn.addEventListener('click', () => {
+      if (quizIndex < quizzes.length - 1) { quizIndex++; renderQuiz(); }
+      else {
+        const count = answered.filter(Boolean).length;
+        feedback.textContent = `闯关完成！你答对了 ${count} / ${quizzes.length} 题。`;
+        feedback.className = count === quizzes.length ? 'feedback ok' : 'feedback no';
+        if (count === quizzes.length) { celebrate(); fireworks(); }
+      }
+    });
+
+    function celebrate() {
+      const colors = ['#7c3aed', '#ec4899', '#2563eb', '#16a34a', '#f97316', '#facc15'];
+      for (let i = 0; i < 34; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+        piece.style.animationDelay = `${Math.random() * .35}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3900);
+      }
+    }
+
+    function fireworks() {
+      const colors = ['#a78bfa', '#ec4899', '#60a5fa', '#22c55e', '#f97316', '#facc15'];
+      const centers = [
+        [window.innerWidth * .22, window.innerHeight * .30],
+        [window.innerWidth * .78, window.innerHeight * .26],
+        [window.innerWidth * .50, window.innerHeight * .20]
+      ];
+      centers.forEach(([cx, cy], centerIndex) => {
+        setTimeout(() => {
+          for (let i = 0; i < 28; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'firework';
+            dot.style.left = `${cx}px`;
+            dot.style.top = `${cy}px`;
+            dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+            const angle = (Math.PI * 2 * i) / 28;
+            const distance = 75 + Math.random() * 95;
+            dot.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+            dot.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+            dot.style.animation = `burst .9s ease-out forwards`;
+            document.body.appendChild(dot);
+            setTimeout(() => dot.remove(), 950);
+          }
+        }, centerIndex * 260);
+      });
+    }
+
+    resetMeet();
+    renderQuiz();
+  </script>
+</body>
+</html>

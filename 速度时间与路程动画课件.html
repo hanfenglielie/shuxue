@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>速度、时间与路程｜动画课件</title>
+  <style>
+    :root {
+      --bg: #eef6ff;
+      --card: #fff;
+      --ink: #172033;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --orange: #f97316;
+      --orange-soft: #ffedd5;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --line: #d8e6f8;
+      --shadow: 0 20px 55px rgba(37, 99, 235, .14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(37,99,235,.18), transparent 30%),
+        radial-gradient(circle at 92% 10%, rgba(249,115,22,.14), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(22,163,74,.10), transparent 35%),
+        var(--bg);
+      padding: 28px 16px 48px;
+    }
+
+    .wrap { width: min(1160px, 100%); margin: 0 auto; }
+
+    header { margin-bottom: 20px; }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: white;
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(37,99,235,.12);
+      margin-bottom: 12px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: clamp(30px, 4.5vw, 48px); line-height: 1.12; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 3vw, 34px);
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      font-size: clamp(21px, 2.5vw, 28px);
+    }
+
+    .step-dot {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      box-shadow: 0 10px 20px rgba(37,99,235,.25);
+      transform: rotate(-4deg);
+    }
+
+    .race-stage {
+      position: relative;
+      height: 310px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 48%, #86efac 48%, #4ade80 100%);
+      border: 2px solid #bfdbfe;
+    }
+
+    .sun {
+      position: absolute;
+      right: 38px;
+      top: 24px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 35px rgba(253,224,71,.8);
+    }
+
+    .cloud {
+      position: absolute;
+      top: 34px;
+      width: 90px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      animation: drift 12s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud::before { width: 36px; height: 36px; left: 14px; top: -16px; }
+    .cloud::after { width: 28px; height: 28px; right: 16px; top: -11px; }
+    .cloud.c1 { left: 12%; }
+    .cloud.c2 { left: 58%; top: 70px; animation-duration: 16s; }
+
+    @keyframes drift {
+      from { transform: translateX(-30px); }
+      to { transform: translateX(120px); }
+    }
+
+    .road {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 150px;
+      background: #475569;
+    }
+
+    .road::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #facc15 0 42px, transparent 42px 78px);
+      animation: roadMove .6s linear infinite;
+    }
+
+    @keyframes roadMove {
+      from { background-position: 0 0; }
+      to { background-position: 78px 0; }
+    }
+
+    .lane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 75px;
+      border-bottom: 3px solid rgba(255,255,255,.25);
+    }
+
+    .racer {
+      position: absolute;
+      left: 34px;
+      bottom: 34px;
+      font-size: 58px;
+      z-index: 3;
+      transition: left 2.8s cubic-bezier(.25,.8,.25,1);
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,.22));
+    }
+
+    .racer.car { bottom: 82px; }
+    .racer.bike { bottom: 28px; font-size: 48px; }
+    .racer.run { bottom: 88px; font-size: 46px; }
+
+    .finish {
+      position: absolute;
+      right: 34px;
+      bottom: 0;
+      width: 18px;
+      height: 150px;
+      background:
+        repeating-linear-gradient(0deg, #fff 0 14px, #111827 14px 28px);
+      z-index: 2;
+    }
+
+    .finish-flag {
+      position: absolute;
+      right: 18px;
+      bottom: 142px;
+      font-size: 38px;
+      z-index: 4;
+    }
+
+    .distance-label {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      background: rgba(255,255,255,.9);
+      color: #1e40af;
+      font-weight: 950;
+      padding: 9px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(37,99,235,.14);
+    }
+
+    .speech {
+      position: absolute;
+      left: 20px;
+      bottom: 164px;
+      max-width: 330px;
+      background: white;
+      border-radius: 18px;
+      padding: 13px 16px;
+      color: #334155;
+      font-weight: 850;
+      line-height: 1.6;
+      box-shadow: 0 12px 28px rgba(15,23,42,.16);
+      z-index: 5;
+    }
+
+    .speech::after {
+      content: "";
+      position: absolute;
+      left: 34px;
+      bottom: -10px;
+      border-width: 10px 12px 0 0;
+      border-style: solid;
+      border-color: white transparent transparent transparent;
+    }
+
+    .control-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+    button {
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 950;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .primary { color: #fff; background: linear-gradient(135deg, #60a5fa, #2563eb); box-shadow: 0 10px 22px rgba(37,99,235,.25); }
+    .green { color: #fff; background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 10px 22px rgba(22,163,74,.22); }
+    .orange { color: #fff; background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 10px 22px rgba(249,115,22,.22); }
+    .ghost { color: #475569; background: #f1f5f9; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .stat .icon { font-size: 34px; }
+    .stat h3 { margin: 8px 0; font-size: 18px; }
+    .stat p { margin: 0; color: #64748b; line-height: 1.6; font-size: 14px; }
+    .stat .value { display: block; margin-top: 10px; font-size: 27px; font-weight: 950; }
+    .stat.speed { background: var(--blue-soft); color: #1d4ed8; }
+    .stat.time { background: var(--orange-soft); color: #c2410c; }
+    .stat.distance { background: var(--green-soft); color: #15803d; }
+
+    .formula-board {
+      margin-top: 18px;
+      padding: 22px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+      border: 2px dashed #93c5fd;
+      text-align: center;
+    }
+    .formula-board .big { font-size: clamp(24px, 4vw, 38px); font-weight: 950; color: #1e40af; line-height: 1.45; }
+    .formula-board .small { margin-top: 8px; color: #334155; font-weight: 800; }
+
+    .relations {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .relation {
+      padding: 18px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .relation .formula { font-size: clamp(18px, 2.4vw, 24px); font-weight: 950; color: #1d4ed8; line-height: 1.5; }
+    .relation p { margin: 8px 0 0; color: #64748b; line-height: 1.6; }
+
+    .challenge {
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border: 2px solid #bfdbfe;
+      border-radius: 22px;
+      padding: 22px;
+    }
+    .challenge-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .challenge-title { font-size: 22px; font-weight: 950; color: #1e3a8a; }
+    .progress { height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; flex: 1; min-width: 160px; }
+    .progress-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #60a5fa, #22c55e); transition: width .35s ease; }
+    .question { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.8; margin: 0 0 16px; }
+    .answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+    .answer-row label { font-weight: 950; }
+    input[type="number"] { width: 125px; padding: 12px 14px; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 19px; font-weight: 950; outline: none; font-family: inherit; }
+    input[type="number"]:focus { border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59,130,246,.15); }
+    .feedback { min-height: 30px; margin-top: 12px; font-weight: 950; line-height: 1.7; }
+    .feedback.ok { color: var(--green); }
+    .feedback.no { color: var(--red); }
+    .feedback.hint { color: #b45309; }
+    .hint-box { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--orange-soft); color: #7c2d12; line-height: 1.7; }
+    .hint-box.show { display: block; animation: popIn .3s ease; }
+    @keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .quiz-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .summary-card { padding: 20px; border-radius: 20px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; }
+    .summary-card .emoji { font-size: 36px; }
+    .summary-card h3 { margin: 10px 0 8px; }
+    .summary-card p { margin: 0; color: #64748b; line-height: 1.65; }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 3px; z-index: 99; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .85; } }
+
+    .firework { position: fixed; width: 8px; height: 8px; border-radius: 50%; z-index: 98; pointer-events: none; }
+    @keyframes burst {
+      from { transform: translate(0,0) scale(1); opacity: 1; }
+      to { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; }
+    }
+
+    footer { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 22px; }
+
+    @media (max-width: 760px) {
+      body { padding: 18px 10px 36px; }
+      .card { padding: 18px; }
+      .race-stage { height: 280px; }
+      .speech { max-width: 230px; font-size: 14px; bottom: 150px; }
+      .stats, .relations, .summary-grid { grid-template-columns: 1fr; }
+      .quiz-nav { flex-direction: column; }
+      .quiz-nav button { width: 100%; }
+      .answer-row input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="badge">🏎️ 北师大版四年级上册 · 第七单元</div>
+      <h1>速度、时间与路程</h1>
+      <p class="subtitle">看小车出发，理解“单位时间走多远”，再用数量关系解决问题。</p>
+    </header>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">1</span>赛车动画：谁跑得快？</h2>
+      <div class="race-stage">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="distance-label">全程 240 千米</div>
+        <div class="speech" id="speech">小车每小时行驶 60 千米，4 小时能行驶多少千米？</div>
+        <div class="finish-flag">🏁</div>
+        <div class="finish"></div>
+        <div class="road">
+          <div class="lane"></div>
+          <div class="racer car" id="car">🚗</div>
+          <div class="racer bike" id="bike">🚲</div>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <button class="primary" id="raceBtn">开始比赛</button>
+        <button class="green" id="showFormulaBtn">显示关系式</button>
+        <button class="ghost" id="resetBtn">回到起点</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat speed">
+          <div class="icon">⚡</div>
+          <h3>速度</h3>
+          <p>每小时行驶的路程。</p>
+          <span class="value">60 千米/时</span>
+        </div>
+        <div class="stat time">
+          <div class="icon">⏱️</div>
+          <h3>时间</h3>
+          <p>一共行驶了多久。</p>
+          <span class="value">4 小时</span>
+        </div>
+        <div class="stat distance">
+          <div class="icon">📍</div>
+          <h3>路程</h3>
+          <p>一共行驶的距离。</p>
+          <span class="value" id="distanceValue">？千米</span>
+        </div>
+      </div>
+
+      <div class="formula-board">
+        <div class="big">路程 ＝ 速度 × 时间</div>
+        <div class="small" id="calcText">60 × 4 ＝ 240（千米）</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">2</span>知二求一</h2>
+      <div class="relations">
+        <div class="relation">
+          <div class="formula">路程＝速度×时间</div>
+          <p>知道速度和时间，求路程。</p>
+        </div>
+        <div class="relation">
+          <div class="formula">速度＝路程÷时间</div>
+          <p>知道路程和时间，求每小时走多远。</p>
+        </div>
+        <div class="relation">
+          <div class="formula">时间＝路程÷速度</div>
+          <p>知道路程和速度，求需要多久。</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:14px 16px;border-left:5px solid #f97316;background:#ffedd5;border-radius:14px;color:#7c2d12;line-height:1.7;">
+        <strong>单位提醒：</strong>速度是复合单位，如“千米/时”“米/分”。如果时间单位是分钟，而速度是千米/时，要先统一单位。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">3</span>闯关练习</h2>
+      <div class="challenge">
+        <div class="challenge-head">
+          <div class="challenge-title" id="challengeTitle">第 1 关</div>
+          <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <p class="question" id="questionText"></p>
+        <div class="answer-row">
+          <label for="answerInput">答案：</label>
+          <input id="answerInput" type="number" inputmode="numeric" placeholder="填数字" />
+          <span id="unitText" style="font-weight:950;color:#475569;"></span>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="control-row">
+          <button class="primary" id="checkBtn">检查答案</button>
+          <button class="orange" id="hintBtn">💡 看提示</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="ghost" id="prevBtn">上一关</button>
+          <button class="green" id="nextBtn">下一关</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title"><span class="step-dot">4</span>课堂小结</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="emoji">⚡</div>
+          <h3>速度</h3>
+          <p>单位时间内行驶的路程，如 60 千米/时。</p>
+        </div>
+        <div class="summary-card">
+          <div class="emoji">⏱️</div>
+          <h3>时间</h3>
+          <p>行驶所用的时间，如 4 小时。</p>
+        </div>
+        <div class="summary-card">
+          <div class="emoji">📍</div>
+          <h3>路程</h3>
+          <p>一共行驶的距离，用速度乘时间。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>单文件离线课件 · 可投屏、可互动</footer>
+  </main>
+
+  <script>
+    const car = document.getElementById('car');
+    const bike = document.getElementById('bike');
+    const speech = document.getElementById('speech');
+    const distanceValue = document.getElementById('distanceValue');
+    const calcText = document.getElementById('calcText');
+    const raceBtn = document.getElementById('raceBtn');
+    const showFormulaBtn = document.getElementById('showFormulaBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function resetRace() {
+      car.style.transition = 'none';
+      bike.style.transition = 'none';
+      car.style.left = '34px';
+      bike.style.left = '34px';
+      distanceValue.textContent = '？千米';
+      calcText.textContent = '60 × 4 ＝ 240（千米）';
+      speech.textContent = '小车每小时行驶 60 千米，4 小时能行驶多少千米？';
+      requestAnimationFrame(() => {
+        car.style.transition = 'left 2.8s cubic-bezier(.25,.8,.25,1)';
+        bike.style.transition = 'left 4.2s cubic-bezier(.25,.8,.25,1)';
+      });
+    }
+
+    function startRace() {
+      resetRace();
+      speech.textContent = '出发！小车速度更快，先到达终点。';
+      setTimeout(() => {
+        car.style.left = 'calc(100% - 82px)';
+        bike.style.left = 'calc(100% - 105px)';
+      }, 80);
+      setTimeout(() => {
+        distanceValue.textContent = '240 千米';
+        speech.textContent = '60 × 4 ＝ 240（千米），小车到达终点！';
+        celebrate();
+      }, 2900);
+    }
+
+    function showFormula() {
+      distanceValue.textContent = '240 千米';
+      calcText.textContent = '路程＝速度×时间：60×4＝240（千米）';
+      speech.textContent = '速度表示每小时走的路程，时间是 4 小时，所以用乘法。';
+    }
+
+    raceBtn.addEventListener('click', startRace);
+    showFormulaBtn.addEventListener('click', showFormula);
+    resetBtn.addEventListener('click', resetRace);
+
+    const quizzes = [
+      {
+        title: '第 1 关：求路程',
+        question: '一列火车每小时行驶 120 千米，行驶 3 小时，一共行驶多少千米？',
+        answer: 360,
+        unit: '千米',
+        hint: '已知速度和时间，求路程：路程＝速度×时间。',
+        solution: '120 × 3 ＝ 360（千米）'
+      },
+      {
+        title: '第 2 关：求速度',
+        question: '小明骑自行车 2 小时行驶 30 千米，平均每小时行驶多少千米？',
+        answer: 15,
+        unit: '千米/时',
+        hint: '已知路程和时间，求速度：速度＝路程÷时间。',
+        solution: '30 ÷ 2 ＝ 15（千米/时）'
+      },
+      {
+        title: '第 3 关：求时间',
+        question: '一辆汽车以 80 千米/时的速度行驶 320 千米，需要多少小时？',
+        answer: 4,
+        unit: '小时',
+        hint: '已知路程和速度，求时间：时间＝路程÷速度。',
+        solution: '320 ÷ 80 ＝ 4（小时）'
+      },
+      {
+        title: '第 4 关：单位换算',
+        question: '蜗牛每分钟爬 8 米，照这样计算，1 小时能爬多少米？',
+        answer: 480,
+        unit: '米',
+        hint: '1 小时＝60 分钟。先统一时间单位，再用“速度×时间”。',
+        solution: '1 小时＝60 分钟，8 × 60 ＝ 480（米）'
+      }
+    ];
+
+    const challengeTitle = document.getElementById('challengeTitle');
+    const questionText = document.getElementById('questionText');
+    const answerInput = document.getElementById('answerInput');
+    const unitText = document.getElementById('unitText');
+    const feedback = document.getElementById('feedback');
+    const hintBox = document.getElementById('hintBox');
+    const checkBtn = document.getElementById('checkBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    let quizIndex = 0;
+    const answered = new Array(quizzes.length).fill(false);
+
+    function renderQuiz() {
+      const q = quizzes[quizIndex];
+      challengeTitle.textContent = q.title;
+      questionText.textContent = q.question;
+      answerInput.value = '';
+      unitText.textContent = q.unit;
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      hintBox.classList.remove('show');
+      progressFill.style.width = `${((quizIndex + 1) / quizzes.length) * 100}%`;
+      prevBtn.disabled = quizIndex === 0;
+      nextBtn.textContent = quizIndex === quizzes.length - 1 ? '完成闯关' : '下一关';
+      answerInput.focus();
+    }
+
+    function checkAnswer() {
+      const q = quizzes[quizIndex];
+      const value = Number(answerInput.value);
+      if (answerInput.value.trim() === '' || Number.isNaN(value)) {
+        feedback.textContent = '请先填入一个数字。';
+        feedback.className = 'feedback no';
+        return;
+      }
+      if (value === q.answer) {
+        feedback.textContent = `太棒了！${q.solution}`;
+        feedback.className = 'feedback ok';
+        answered[quizIndex] = true;
+        celebrate();
+        fireworks();
+      } else {
+        feedback.textContent = `再想一想。${q.hint}`;
+        feedback.className = 'feedback no';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+    hintBtn.addEventListener('click', () => {
+      hintBox.textContent = `💡 ${quizzes[quizIndex].hint}`;
+      hintBox.classList.add('show');
+      feedback.textContent = '先找速度、时间和路程，再选关系式。';
+      feedback.className = 'feedback hint';
+    });
+    prevBtn.addEventListener('click', () => { if (quizIndex > 0) { quizIndex--; renderQuiz(); } });
+    nextBtn.addEventListener('click', () => {
+      if (quizIndex < quizzes.length - 1) { quizIndex++; renderQuiz(); }
+      else {
+        const count = answered.filter(Boolean).length;
+        feedback.textContent = `闯关完成！你答对了 ${count} / ${quizzes.length} 题。`;
+        feedback.className = count === quizzes.length ? 'feedback ok' : 'feedback no';
+        if (count === quizzes.length) { celebrate(); fireworks(); }
+      }
+    });
+
+    function celebrate() {
+      const colors = ['#2563eb', '#16a34a', '#f97316', '#ec4899', '#facc15'];
+      for (let i = 0; i < 32; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+        piece.style.animationDelay = `${Math.random() * .35}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    function fireworks() {
+      const colors = ['#60a5fa', '#22c55e', '#f97316', '#ec4899', '#facc15', '#a78bfa'];
+      const centers = [
+        [window.innerWidth * .25, window.innerHeight * .32],
+        [window.innerWidth * .72, window.innerHeight * .28],
+        [window.innerWidth * .5, window.innerHeight * .22]
+      ];
+      centers.forEach(([cx, cy], centerIndex) => {
+        setTimeout(() => {
+          for (let i = 0; i < 26; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'firework';
+            dot.style.left = `${cx}px`;
+            dot.style.top = `${cy}px`;
+            dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+            const angle = (Math.PI * 2 * i) / 26;
+            const distance = 70 + Math.random() * 90;
+            dot.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+            dot.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+            dot.style.animation = `burst .85s ease-out forwards`;
+            document.body.appendChild(dot);
+            setTimeout(() => dot.remove(), 900);
+          }
+        }, centerIndex * 260);
+      });
+    }
+
+    resetRace();
+    renderQuiz();
+  </script>
+</body>
+</html>
